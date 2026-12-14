@@ -1,0 +1,17 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor and local state
+.vscode/*.log
+*.log
+
+# Node.js dependencies and coverage
+node_modules/
+coverage/
+
+# Environment and secret files
+.env
+.env.*
+*.pem
+*.key

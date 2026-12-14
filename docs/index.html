@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Location Time Map — Interactive Preview</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, Segoe UI, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; color: #edfaff; background: radial-gradient(circle at 80% 10%, rgba(89,214,228,.12), transparent 24%), #071018; }
+    .shell { width: min(960px, calc(100% - 32px)); margin: 24px auto; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgba(156,239,242,.38); border-radius: 12px; color: #9af7f0; background: rgba(100,207,216,.14); }
+    h1 { margin: 0; font-size: 20px; } .eyebrow { margin: 0 0 3px; color: #78e7ed; font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 14px; }
+    .panel, .map-card { border: 1px solid rgba(139,220,231,.16); border-radius: 16px; background: rgba(10,27,38,.78); box-shadow: 0 20px 60px rgba(0,0,0,.18); backdrop-filter: blur(10px); }
+    .panel { padding: 18px; }
+    label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; }
+    input { width: 100%; height: 44px; border: 1px solid rgba(139,220,231,.22); border-radius: 9px; padding: 0 12px; color: #edfaff; background: rgba(7,18,26,.92); outline: none; }
+    input:focus { border-color: #78e7ed; box-shadow: 0 0 0 3px rgba(120,231,237,.08); }
+    button { height: 44px; margin-top: 8px; border: 0; border-radius: 9px; padding: 0 14px; color: #09202a; background: linear-gradient(135deg,#a1f3ec,#70bed2); font-weight: 800; cursor: pointer; }
+    .examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .examples button { height: 28px; margin: 0; border: 1px solid rgba(139,220,231,.16); color: #91a9b7; background: rgba(10,27,38,.74); font-size: 10px; }
+    .times { display: grid; grid-template-columns: 1.45fr 1fr; gap: 8px; margin-top: 14px; }
+    .time-card { min-height: 86px; border: 1px solid rgba(139,220,231,.16); border-radius: 11px; padding: 11px; background: rgba(12,31,43,.72); }
+    .time-card.primary { border-color: rgba(142,235,239,.32); background: linear-gradient(145deg,rgba(20,48,58,.92),rgba(10,29,43,.74)); }
+    .label { color: #91a9b7; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .time { margin: 9px 0 3px; font-size: 21px; font-variant-numeric: tabular-nums; }.time-card.primary .time { font-size: 30px; }.date { color: #91a9b7; font-size: 9px; }
+    .map-card { min-height: 520px; overflow: hidden; padding: 8px; }
+    #map { width: 100%; height: 504px; border-radius: 10px; background: #0b1a22; }
+    .status { min-height: 18px; margin: 8px 0 0; color: #78e7ed; font-size: 11px; }
+    .status.error { color: #ff9a9a; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .map-card { min-height: 420px; } #map { height: 404px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="header"><div class="brand"><div class="brand-mark">⌖</div><div><p class="eyebrow">World clock</p><h1>Location Time Map</h1></div></div></header>
+    <section class="grid">
+      <aside class="panel">
+        <label for="location">Enter an example location</label>
+        <input id="location" value="40.7128, -74.0060" placeholder="Try 10001, Texas, USA, or London, UK">
+        <button id="locate" type="button">Locate</button>
+        <div class="examples"><button data-location="10001">10001</button><button data-location="Texas, USA">Texas, USA</button><button data-location="London, United Kingdom">London, UK</button></div>
+        <p id="status" class="status">Interactive mock preview</p>
+        <div class="times">
+          <article class="time-card primary"><div class="label">Local time</div><div id="localTime" class="time">--:--:--</div><div id="localDate" class="date">New York, United States</div></article>
+          <article class="time-card"><div class="label">UTC</div><div id="utcTime" class="time">--:--:--</div></article>
+        </div>
+      </aside>
+      <section class="map-card"><div id="map" aria-label="Interactive map"></div></section>
+    </section>
+  </main>
+  <script>
+    const locations = {
+      '10001': { latitude: 40.7506, longitude: -73.9971, name: 'New York, United States', timeZone: 'America/New_York', zoom: 11 },
+      'texas, usa': { latitude: 31.9686, longitude: -99.9018, name: 'Texas, United States', timeZone: 'America/Chicago', zoom: 6 },
+      'london, united kingdom': { latitude: 51.5072, longitude: -0.1276, name: 'London, United Kingdom', timeZone: 'Europe/London', zoom: 11 },
+      '40.7128, -74.0060': { latitude: 40.7128, longitude: -74.0060, name: 'New York, United States', timeZone: 'America/New_York', zoom: 11 }
+    };
+    const initialLocation = locations['40.7128, -74.0060'];
+    const map = L.map('map', { zoomControl: true }).setView([initialLocation.latitude, initialLocation.longitude], initialLocation.zoom);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
+    const marker = L.marker([initialLocation.latitude, initialLocation.longitude]).addTo(map).bindPopup(initialLocation.name).openPopup();
+    const statusElement = document.querySelector('#status');
+    const localTimeElement = document.querySelector('#localTime');
+    const localDateElement = document.querySelector('#localDate');
+    const utcTimeElement = document.querySelector('#utcTime');
+    let currentTimeZone = initialLocation.timeZone;
+    function createTimeFormatter(timeZone) {
+      return new Intl.DateTimeFormat(undefined, {
+        timeZone, hour: 'numeric', minute: '2-digit', second: '2-digit'
+      });
+    }
+    let localTimeFormatter = createTimeFormatter(currentTimeZone);
+    const utcTimeFormatter = createTimeFormatter('UTC');
+    function locate(value) {
+      const key = value.trim().toLowerCase();
+      const location = locations[key];
+      if (!location) {
+        statusElement.classList.add('error');
+        statusElement.textContent = 'This preview only supports the listed example locations.';
+        return;
+      }
+      statusElement.classList.remove('error');
+      if (currentTimeZone !== location.timeZone) {
+        currentTimeZone = location.timeZone;
+        localTimeFormatter = createTimeFormatter(currentTimeZone);
+      }
+      map.setView([location.latitude, location.longitude], location.zoom);
+      marker.setLatLng([location.latitude, location.longitude]).setPopupContent(location.name).openPopup();
+      statusElement.textContent = 'Mock location: ' + location.name;
+      localDateElement.textContent = location.name;
+    }
+    document.querySelector('#locate').addEventListener('click', () => locate(document.querySelector('#location').value));
+    document.querySelectorAll('[data-location]').forEach((button) => button.addEventListener('click', () => { document.querySelector('#location').value = button.dataset.location; locate(button.dataset.location); }));
+    function updateClocks() {
+      const now = new Date();
+      localTimeElement.textContent = localTimeFormatter.format(now);
+      utcTimeElement.textContent = utcTimeFormatter.format(now);
+    }
+    updateClocks(); setInterval(updateClocks, 1000); setTimeout(() => map.invalidateSize(), 100);
+  </script>
+</body>
+</html>

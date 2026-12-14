@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Location Time Map</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body data-theme="dark">
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">⌖</span>
+        <div>
+          <p class="eyebrow">World clock</p>
+          <h1>Location Time Map</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeButton" class="icon-button theme-button" type="button" title="Switch to dark mode" aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z"/></svg>
+        </button>
+        <button id="resetButton" class="icon-button" type="button" title="Reset" aria-label="Reset">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="search-panel" aria-label="Location search">
+      <form id="searchForm">
+        <label for="locationInput">Enter a location</label>
+        <div class="search-row">
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+            <input id="locationInput" name="location" autocomplete="off" placeholder="ZIP, coordinates, country, or address">
+          </div>
+          <button class="search-button" type="submit">Locate</button>
+        </div>
+      </form>
+      <div class="examples" aria-label="Example formats">
+        <button type="button" data-example="10001">10001</button>
+        <button type="button" data-example="40.7128, -74.0060">40.7128, -74.0060</button>
+        <button type="button" data-example="Texas, USA">Texas, USA</button>
+        <button type="button" data-example="London, United Kingdom">London, UK</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="result" class="result hidden">
+      <div class="location-heading">
+        <div>
+          <p id="locationType" class="location-type">LOCATION</p>
+          <h2 id="placeName">—</h2>
+        </div>
+        <p id="coordinates" class="coordinates">—</p>
+      </div>
+
+      <div class="time-grid">
+        <article class="time-card primary">
+          <div class="card-label"><span class="live-dot"></span> Local time</div>
+          <p id="localTime" class="time">--:--:--</p>
+          <p id="localDate" class="date">—</p>
+          <p id="timezone" class="timezone">—</p>
+        </article>
+        <article class="time-card">
+          <div class="card-label">UTC</div>
+          <p id="utcTime" class="time small">--:--:--</p>
+          <p id="utcDate" class="date">—</p>
+        </article>
+      </div>
+
+      <div class="map-shell">
+        <iframe id="mapFrame" title="Map of selected location" loading="lazy"></iframe>
+      </div>
+    </section>
+
+    <details class="settings">
+      <summary>Geocoding settings</summary>
+      <div class="settings-content">
+        <label for="googleKey">Google Geocoding API key <span>(optional)</span></label>
+        <div class="key-row">
+          <input id="googleKey" type="password" autocomplete="off" placeholder="AIza…">
+          <button id="saveKey" type="button">Save</button>
+        </div>
+        <p>Without a key, Open-Meteo and OpenStreetMap geocoding are used.</p>
+      </div>
+    </details>
+  </main>
+  <script src="location-utils.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

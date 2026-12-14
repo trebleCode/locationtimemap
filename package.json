@@ -1,0 +1,9 @@
+{
+  "name": "location-time-map",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "validate": "node --check popup.js && node --check location-utils.js && node --test tests/*.test.js"
+  }
+}

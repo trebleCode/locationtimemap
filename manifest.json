@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Location Time Map",
+  "description": "Find a location on the map and display live local and UTC time.",
+  "version": "1.0.0",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Location Time Map"
+  },
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://geocoding-api.open-meteo.com/*",
+    "https://api.open-meteo.com/*",
+    "https://maps.googleapis.com/*",
+    "https://nominatim.openstreetmap.org/*",
+    "https://www.openstreetmap.org/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; frame-src https://www.openstreetmap.org/"
+  }
+}
